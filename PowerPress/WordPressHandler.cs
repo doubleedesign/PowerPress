@@ -51,10 +51,13 @@ public class WordPressHandler {
 		string[] args = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 		Directory.SetCurrentDirectory(this.config.WpDir);
 		CommandResult result = skipPluginsAndThemes
-			? this.ps.RunCommand("wp", ["--skip-plugins", "--skip-themes", ..args])
-			: this.ps.RunCommand("wp", [..args]);
+			? this.ps.RunCommand("wp", ["--skip-plugins", "--skip-themes", .. args])
+			: this.ps.RunCommand("wp", [.. args]);
+
+		this.logger.DebugMessage($"WP-CLI command output:\n{string.Join("\n", result.Output)}");
 
 		if (!result.Success) {
+			this.logger.DebugMessage(result.Output.ToString() ?? "");
 			this.logger.ErrorMessage(result.Output.First());
 			if (exitOnFail) {
 				Environment.Exit(1);

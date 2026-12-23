@@ -64,7 +64,7 @@ public class PowerShellBridge {
 
 		this.logger.DebugMessage($"Running command: {command} {string.Join(" ", arguments)}");
 
-		List<string> results = this.ps.Invoke()
+		List<string> results = this.ps.Invoke(new[] { string.Empty })
 			.Select(r => r.ToString())
 			.ToList();
 
@@ -72,9 +72,6 @@ public class PowerShellBridge {
 		List<string> errors = this.ps.Streams.Error
 			.Select(e => e.ToString())
 			.ToList();
-
-		this.ps.Commands.Clear();
-		this.ps.Streams.Error.Clear();
 
 		if (errors.Count > 0) {
 			// Filter out errors we don't want to treat as errors,
@@ -98,13 +95,14 @@ public class PowerShellBridge {
 
 				return true;
 			}).ToList();
-		}
 
-		if (errors.Count > 0) {
 			this.logger.DebugMessage($"{errors.Count} errors/warnings not filtered out:\n {string.Join("\n", errors)}");
 		}
 
-		return new CommandResult(errors.Count == 0, results.Concat(errors).ToList());
+		this.ps.Commands.Clear();
+		this.ps.Streams.Error.Clear();
+
+		return new CommandResult(errors.Count == 0, [.. results, .. errors]);
 	}
 
 	/// <summary>
