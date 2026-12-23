@@ -1,4 +1,4 @@
-﻿namespace PowerPress;
+namespace PowerPress;
 
 public class WordPressHandler {
 	private readonly ComposerHandler composerHandler;
@@ -123,6 +123,10 @@ public class WordPressHandler {
 		foreach (string dir in Directory.GetDirectories(themesDir, "twenty*")) {
 			this.fileHandler.MaybeDeleteFolder(dir);
 		}
+
+		// Also delete the new "ipsum" theme that was added in WordPress 7.2
+		string ipsumThemeDir = Path.Combine(themesDir, "ipsum");
+		this.fileHandler.MaybeDeleteFolder(ipsumThemeDir);
 
 		// Go into the plugins directory and delete Akismet and Hello Dolly (if they exist)
 		string pluginsDir = Path.Combine(this.config.WpDir, "wp-content", "plugins");
