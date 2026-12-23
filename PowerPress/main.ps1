@@ -202,6 +202,7 @@ $Logger.DisplaySectionFooter()
 
 # =============================================================================================================== #
 $Logger.DisplaySectionHeader("Plugins, Themes, and Uploads")
+
 # Add ACF Pro
 $defaultAcfProPath = "C:\Users\$username\PhpStormProjects\advanced-custom-fields-pro"
 $acfProPath = $UI.PromptForText("Enter the path to your local copy of the Advanced Custom Fields Pro plugin", $defaultAcfProPath)
@@ -339,6 +340,34 @@ git commit -m "Set up site from WordPress Canvas template using PowerPress"
 $Logger.DisplaySectionFooter()
 
 # =============================================================================================================== #
+$Logger.DisplaySectionHeader("Project theme scaffolding")
+$scaffoldTheme = $UI.PromptForYesOrNo(
+	"Do you want to scaffold project theme?",
+	"Yes, run the setup script for the client-theme boilerplate",
+	"No, I will handle the theme setup manually",
+	$false
+);
+if ($scaffoldTheme) {
+	Set-Location $SiteConfig.WpDir
+	$themeSetupScript = Join-Path $SiteConfig.WpDir "wp-content\themes\client-theme\setup.ps1"
+	if (-not (Test-Path $themeSetupScript)) {
+		$Logger.WarningMessage("Theme setup script not found at $themeSetupScript. Skipping theme scaffolding.");
+	}
+	else {
+		& $themeSetupScript
+		$themes = Get-ChildItem -Path (Join-Path $SiteConfig.WpDir "wp-content\themes") -Directory
+		# Find the theme that is not comet-canvas-blocks
+		$scaffoldedTheme = $themes | Where-Object { $_.Name -ne "comet-canvas-blocks" } | Select-Object -First 1
+		if ($null -eq $scaffoldedTheme) {
+			$Logger.WarningMessage("No scaffolded theme found after running the setup script. Skipping theme activation.");
+		}
+		else {
+			$WpHandler.ActivateTheme($scaffoldedTheme.Name)
+		}
+	}
+}
+
+# =============================================================================================================== #
 $Logger.DisplaySectionHeader("Setup complete")
 $credentialsSaved = $False
 if (-not $importExistingDb -and $useBitwarden) {
@@ -347,7 +376,17 @@ if (-not $importExistingDb -and $useBitwarden) {
 	# TODO: If using Bitwarden but with an imported db, look up the credentials of the production URL and save them for the local URL
 }
 $siteUrl = $SiteConfig.SiteUrl
-Write-Host "Admin URL: $siteUrl/wp-admin" -ForegroundColor Cyan
+Write-Host "Admin URL:`t $siteUrl/wp-admin" -ForegroundColor Cyan
+if (-not $importExistingDb) {
+	$config = $SiteConfig.GetJsonString()
+	# Convert to JSON object
+	$config = $config | ConvertFrom-Json
+	# Add additional properties for display
+	$config | Add-Member -MemberType NoteProperty -Name "Active theme" -Value $SiteConfig.ActiveTheme
+	# Then back to string for display
+	$config = $config | ConvertTo-Json
+	$Logger.DisplayJsonTable($config)
+}
 
 Write-Host "You might still need to:" -ForegroundColor Cyan
 Write-Host "`t - Update README.md with project-specific details" -ForegroundColor Cyan

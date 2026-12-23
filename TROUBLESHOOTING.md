@@ -3,7 +3,7 @@
 - [.NET, C#, and Rider](#net-c-and-rider)
 - [PowerShell](#powershell)
 - [WP-CLI](#wp-cli)
-- [Laravel Herd(#laravel-herd)
+- [Laravel Herd](#laravel-herd)
 - [BitWarden CLI](#bitwarden-cli)
 
 ---
@@ -107,7 +107,7 @@ Line |
 
 ...and similar.
 
-#### Cause 
+#### Cause
 If you get errors related to your PowerShell profile at the Composer install step, they likely relate to the Composer postinstall script from WordPress Canvas trying to run in your current context, meaning its `-NoProfile` directive doesn't work.
 
 #### Solution
@@ -132,9 +132,9 @@ Alternatively you could update your configuration for calling the PowerPress scr
 ### "Not a registered command" error
 
 #### Error
-> Error: 'core' is not a registered wp command 
-> Error: 'search-replace' is not a registered wp command 
-> Error: 'plugin' is not a registered wp command 
+> Error: 'core' is not a registered wp command
+> Error: 'search-replace' is not a registered wp command
+> Error: 'plugin' is not a registered wp command
 
 ...or any other `wp` command not registered.
 
