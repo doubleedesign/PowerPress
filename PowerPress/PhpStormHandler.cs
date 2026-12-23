@@ -53,7 +53,7 @@ public class PhpStormHandler {
 	}
 
 	public void UpdateDeploymentConfig() {
-		string serverIp = this.ui.PromptForText("Enter the IP address or hostname of your production server");
+		string serverIp = this.ui.PromptForText("Enter the IP address or hostname of your production server", Environment.GetEnvironmentVariable("POWERPRESS_DEFAULT_SERVER_IP", EnvironmentVariableTarget.User) ?? "");
 		if (string.IsNullOrEmpty(serverIp)) {
 			this.logger.WarningMessage("No server IP entered, skipping PhpStorm deployment config update");
 			return;
