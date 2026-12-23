@@ -21,8 +21,29 @@ public class CanvasRepo {
 		Directory.SetCurrentDirectory(this.config.SiteDir);
 		this.logger.DebugMessage($"Working from {Directory.GetCurrentDirectory()}");
 
-		this.CloneFromRemote();
+		this.Clone();
+		this.ConfirmRepoCloned();
 		this.CleanupAfterClone();
+	}
+
+	private void Clone() {
+		if (Directory.Exists("C:/Users/leesa/PhpStormProjects/wordpress-canvas")) {
+			this.CloneFromLocal();
+			return;
+		}
+
+		this.logger.WarningMessage("Template repository not found locally");
+		this.CloneFromRemote();
+	}
+
+	private void CloneFromLocal() {
+		if (!Directory.Exists("C:/Users/leesa/PhpStormProjects/wordpress-canvas")) {
+			return;
+		}
+
+		this.logger.InfoMessage("Cloning template repository from local directory");
+		// Note: the dot in the args clones the contents directly in, so we don't get a wordpress-canvas folder inside the project folder
+		this.ps.RunProcess("git", "clone C:/Users/leesa/PhpStormProjects/wordpress-canvas .", this.config.SiteDir);
 	}
 
 	private void CloneFromRemote() {
@@ -30,15 +51,17 @@ public class CanvasRepo {
 		// Note: the dot in the args clones the contents directly in, so we don't get a wordpress-canvas folder inside the project folder
 		this.logger.InfoMessage("Cloning template repository from GitHub");
 		this.ps.RunProcess("git", "clone https://github.com/doubleedesign/wordpress-canvas .", this.config.SiteDir);
+	}
 
+	private void ConfirmRepoCloned() {
 		// Confirm successful clone
 		if (Directory.Exists(Path.Combine(this.config.SiteDir, ".git"))) {
 			this.logger.SuccessMessage("Successfully cloned template repository into site directory");
+			return;
 		}
-		else {
-			this.logger.ErrorMessage("Failed to clone template repository into site directory");
-			Environment.Exit(1);
-		}
+
+		this.logger.ErrorMessage("Failed to clone template repository into site directory");
+		Environment.Exit(1);
 	}
 
 	private void CleanupAfterClone() {
