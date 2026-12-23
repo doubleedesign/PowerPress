@@ -99,6 +99,7 @@ public class WordPressHandler {
 		catch (Exception e) {
 			this.logger.ErrorMessage("Error installing WordPress");
 			this.logger.ErrorMessage(e.Message);
+			this.logger.ErrorMessage("Exiting.");
 			Environment.Exit(1);
 		}
 
@@ -118,6 +119,20 @@ public class WordPressHandler {
 		Directory.SetCurrentDirectory(this.config.WpDir);
 
 		this.logger.WarningMessage("Child theme not scaffolded because I still need to update the script to use the client-theme boilerplate.\nYou'll need to rename it manually.");
+	}
+
+	public void ActivateTheme(string theme) {
+		this.RunCliCommand($"theme activate {theme}");
+	}
+
+	public string GetActiveTheme() {
+		CommandResult result = this.RunCliCommand("theme list --status=active --field=name", exitOnFail: false);
+		if (result.Success && result.Output.Count > 0) {
+			return result.Output.First();
+		}
+
+		this.logger.WarningMessage("Could not determine active theme");
+		return "";
 	}
 
 	public void RunPostinstallCleanup() {

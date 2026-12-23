@@ -193,6 +193,7 @@ if ($importExistingDb) {
 }
 else {
 	$WpHandler.RunInstall()
+	$WpHandler.ActivateTheme("client-theme")
 }
 
 $WpHandler.RunPostinstallCleanup()
