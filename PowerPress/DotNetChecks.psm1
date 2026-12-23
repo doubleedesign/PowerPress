@@ -12,12 +12,12 @@
 		Write-Host "✔  .NET version is $dotnet [$source]" -ForegroundColor Green
 	}
 
-	$sdk = dotnet --list-sdks | Select-Object -First 1
-	if ($sdk -match "10\.\d+\.\d+") {
+	$sdk = dotnet --list-sdks | Select-Object -Last 1
+	if (($sdk -match "10\.\d+\.\d+") -or ($sdk -match "11\.\d+\.\d+")) {
 		Write-Host "✔  .NET SDK version is $sdk" -ForegroundColor Green
 	}
 	else {
-		Write-Host "`n✖  .NET SDK 10 is required to build and run PowerPress." -ForegroundColor Red
+		Write-Host "`n✖  .NET SDK 10+ is required to build and run PowerPress." -ForegroundColor Red
 		Write-Host "   Download installer from: https://dotnet.microsoft.com/en-us/download/dotnet" -ForegroundColor Red
 		Write-Host "   Or run: choco install dotnet-sdk" -ForegroundColor Red
 		exit 1
