@@ -279,24 +279,25 @@ else {
 	$Logger.InfoMessage("Using ACF Pro licence key from user environment variables: $defaultAcfProKey");
 }
 if (-not [string]::IsNullOrEmpty($acfProKey)) {
-	# FIXME: Getting rogue "this is not a WP installation" console output after this runs, but it is running fine and I don't know where it's coming from
-	# TODO: Test this function change - may need to pass it more arguments
-	$WpHandler.DangerouslyRunFunction("acf_pro_activate_license", $acfProKey) | Out-Null
+	$WpHandler.DangerouslyRunFunction("acf_pro_activate_license", @($acfProKey, $true, $true)) | Out-Null
 
 }
 else {
 	$Logger.WarningMessage("ACF Pro licence key is empty. Skipping licence acivation.");
 }
 
+# Default Ninja Forms settings
+Set-Location $SiteConfig.WpDir
 wp plugin is-active ninja-forms
 $ninjaFormsActive = $LASTEXITCODE -eq 0
+$Logger.InfoMessage("Ninja Forms active: $ninjaFormsActive");
 if ($ninjaFormsActive) {
 	$Logger.InfoMessage("Setting default Ninja Forms settings");
 	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings date_format 'd/m/Y'")
 	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings currency 'AUD'")
-	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings show_welcome 0") # FIXME this one isn't working
+	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings show_welcome '0'")
 	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings disable_admin_notices 1")
-	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings builder_dev_mode 1")
+	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings builder_dev_mode '1'")
 	$WpHandler.RunCliCommand("option patch insert ninja_forms_settings opinionated_styles ''")
 }
 $Logger.DisplaySectionFooter()

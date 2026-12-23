@@ -205,12 +205,12 @@ public class WordPressHandler {
 		}
 	}
 
-	public void DangerouslyRunFunction(string func, string[] args, bool echo = false) {
+	public void DangerouslyRunFunction(string func, object[] args, bool echo = false) {
 		// We don't want to load all themes and plugins because if they error it breaks this even though we might not need them loaded.
 		// Instead, just load ACF if the function is an ACF one
 		string prefixCode = "";
 		if (func.StartsWith("acf_")) {
-			prefixCode = "include_once WP_PLUGIN_DIR . '/advanced-custom-fields-pro/acf.php';";
+			prefixCode = "include_once WPMU_PLUGIN_DIR . '/advanced-custom-fields-pro/acf.php';";
 		}
 		// ...and add similar handling here as needed in the future.
 
