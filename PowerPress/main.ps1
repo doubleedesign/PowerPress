@@ -408,6 +408,11 @@ else {
 }
 Write-Host "`t - Set up your SEO Framework configuration" -ForegroundColor Cyan
 Write-Host "`t - Double-check your permalink settings" -ForegroundColor Cyan
+Write-Host "`t - Check that the Laravel Pint config in PhpStorm points to an appropriate pint.json file, and it is present" -ForegroundColor Cyan
+Write-host "`t   (otherwise it will default to other rules and braces will be wrong!" -ForegroundColor Cyan
+Write-Host "`t - Enable SCSS and JS file watchers for the project theme" -ForegroundColor Cyan
+Write-Host "`t - Ensure SCSS and JS file watchers are NOT enabled for in-house plugins if not using local dev versions" -ForegroundColor Cyan
+Write-Host "`t   as everything should already be properly compiled" -ForegroundColor Cyan
 if ($Dev) {
 	Write-Host "`t - Remember to clear out dev dependencies in symlinked plugins before deployment" -ForegroundColor Cyan
 }
